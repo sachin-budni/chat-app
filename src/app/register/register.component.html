@@ -1,0 +1,50 @@
+<section class="register-card">
+  <div class="register-header">
+    <p class="eyebrow">Create account</p>
+    <h1>Join the Pulse Chat room</h1>
+    <p class="subtitle">Set your display name and a password to get started.</p>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" class="register-form">
+    <label class="field">
+      <span>Display name</span>
+      <input
+        type="text"
+        formControlName="username"
+        placeholder="e.g. Sachin"
+        [class.invalid]="form.controls.username.touched && form.controls.username.invalid"
+      />
+    </label>
+
+    <label class="field">
+      <span>Password</span>
+      <input
+        type="password"
+        formControlName="password"
+        placeholder="Minimum 4 characters"
+        [class.invalid]="form.controls.password.touched && form.controls.password.invalid"
+      />
+    </label>
+
+    <label class="field">
+      <span>Confirm password</span>
+      <input
+        type="password"
+        formControlName="confirmPassword"
+        placeholder="Re-enter password"
+        [class.invalid]="form.controls.confirmPassword.touched && form.controls.confirmPassword.invalid"
+      />
+    </label>
+
+    <button type="submit" [disabled]="isLoading">
+      {{ isLoading ? 'Creating...' : 'Create Account' }}
+    </button>
+
+    <p class="error" *ngIf="errorMessage">{{ errorMessage }}</p>
+  </form>
+
+  <div class="register-footer">
+    <p class="hint">Already have an account?</p>
+    <a routerLink="/login">Sign in instead</a>
+  </div>
+</section>

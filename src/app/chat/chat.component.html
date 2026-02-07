@@ -1,0 +1,119 @@
+<section class="chat-shell">
+  <div class="toast-stack" *ngIf="notifications.length">
+    <div class="toast" *ngFor="let note of notifications">
+      <span>{{ note.text }}</span>
+      <button type="button" (click)="dismissNotification(note.id)">×</button>
+    </div>
+  </div>
+  <aside class="sidebar">
+    <div class="profile">
+      <div class="profile-badge">{{ username[0] | uppercase }}</div>
+      <div>
+        <p class="label">Signed in as</p>
+        <p class="name">{{ username }}</p>
+      </div>
+      <button type="button" (click)="logout()">Sign out</button>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Groups</p>
+      <div class="room-list">
+        <button
+          class="room"
+          *ngFor="let group of groups"
+          (click)="selectGroup(group)"
+        >
+          # {{ group.name }}
+        </button>
+      </div>
+      <form class="create-group" [formGroup]="groupForm" (ngSubmit)="createGroup()">
+        <input type="text" formControlName="name" placeholder="New group name" />
+        <button type="submit">Create</button>
+      </form>
+    </div>
+
+    <div class="section">
+      <p class="section-title">Direct Messages</p>
+      <div class="room-list">
+        <button class="room dm" *ngFor="let user of users" (click)="selectUser(user)">
+          {{ user.username }}
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="conversation">
+    <div class="chat-header">
+      <div>
+        <p class="eyebrow">Now chatting</p>
+        <h2>{{ activeRoomName || 'Select a room' }}</h2>
+      </div>
+      <button
+        class="call-button"
+        type="button"
+        *ngIf="activeRoom?.type === 'dm'"
+        (click)="startCall()"
+        aria-label="Start video call"
+        title="Start video call"
+      >
+        <svg
+          class="call-icon"
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
+          <path
+            d="M15 8.5H4.5A2.5 2.5 0 0 0 2 11v6a2.5 2.5 0 0 0 2.5 2.5H15A2.5 2.5 0 0 0 17.5 17v-6A2.5 2.5 0 0 0 15 8.5ZM21.4 8.7a1.5 1.5 0 0 0-1.7.2l-2.2 1.8v6l2.2 1.8a1.5 1.5 0 0 0 2.5-1.1V10a1.5 1.5 0 0 0-.8-1.3Z"
+            fill="currentColor"
+          />
+        </svg>
+      </button>
+    </div>
+
+    <div class="messages">
+      <div class="message" *ngFor="let msg of messages" [class.own]="msg.user === username">
+        <div class="avatar">{{ msg.user[0] | uppercase }}</div>
+        <div class="bubble">
+          <div class="meta">
+            <span class="name">{{ msg.user }}</span>
+            <span class="time">{{ msg.timestamp | date: 'shortTime' }}</span>
+          </div>
+          <p>{{ msg.text }}</p>
+        </div>
+      </div>
+    </div>
+
+    <form class="composer" [formGroup]="form" (ngSubmit)="send()">
+      <input
+        type="text"
+        formControlName="message"
+        placeholder="Write a message..."
+        [disabled]="!activeRoom"
+      />
+      <button type="submit" [disabled]="!activeRoom">Send</button>
+    </form>
+  </div>
+</section>
+
+<div class="call-overlay" *ngIf="isCalling">
+  <div class="call-card">
+    <div class="call-header">
+      <h3>Video call with {{ activeRoomName }}</h3>
+      <button type="button" (click)="endCall()">End</button>
+    </div>
+    <div class="videos">
+      <video
+        class="video remote"
+        autoplay
+        playsinline
+        [srcObject]="remoteVideoSrc"
+      ></video>
+      <video
+        class="video local"
+        autoplay
+        playsinline
+        muted
+        [srcObject]="localVideoSrc"
+      ></video>
+    </div>
+  </div>
+</div>
